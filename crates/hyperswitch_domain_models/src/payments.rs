@@ -1,9 +1,12 @@
 #[cfg(feature = "v2")]
 use std::marker::PhantomData;
 
-use api_models::customers::CustomerDocumentDetails;
 #[cfg(feature = "v2")]
 use api_models::payments::{ConnectorMetadata, SessionToken, VaultSessionDetails};
+use api_models::{
+    customers::CustomerDocumentDetails,
+    payments::{ConnectorMetadata, SantanderData},
+};
 use common_types::primitive_wrappers;
 #[cfg(feature = "v1")]
 use common_types::{
@@ -413,6 +416,35 @@ impl PaymentIntent {
             })
             .transpose()
     }
+    pub fn update_metadata(&mut self, new_metadata: &Option<Value>) {
+        self.connector_metadata =
+            get_connector_metadata(self.connector_metadata.take(), new_metadata.clone());
+    }
+}
+
+pub fn get_connector_metadata(
+    connector_metadata: Option<Value>,
+    connector_metadata_from_transaction_response: Option<Value>,
+) -> Option<Value> {
+    let end_to_end_id = connector_metadata_from_transaction_response
+        .as_ref()
+        .and_then(|val| val.get("end_to_end_id"))
+        .and_then(|id| id.as_str())
+        .map(|s| s.to_string());
+    let santander_data = SantanderData { end_to_end_id };
+    let metadata = match connector_metadata {
+        Some(val) => {
+            let mut metadata: ConnectorMetadata =
+                serde_json::from_value(val).unwrap_or_else(|_| ConnectorMetadata::default());
+            metadata.santander = Some(santander_data);
+            metadata
+        }
+        None => ConnectorMetadata {
+            santander: Some(santander_data),
+            ..Default::default()
+        },
+    };
+    serde_json::to_value(metadata).ok()
 }
 
 #[cfg(feature = "v2")]

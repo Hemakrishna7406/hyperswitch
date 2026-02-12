@@ -278,6 +278,7 @@ pub enum PaymentIntentUpdate {
         fingerprint_id: Option<String>,
         incremental_authorization_allowed: Option<bool>,
         feature_metadata: Option<Secret<serde_json::Value>>,
+        connector_metadata: Option<Secret<serde_json::Value>>,
     },
     MetadataUpdate {
         metadata: Option<serde_json::Value>,
@@ -485,6 +486,7 @@ pub struct PaymentIntentUpdateInternal {
     pub enable_overcapture: Option<primitive_wrappers::EnableOvercaptureBool>,
     pub shipping_cost: Option<MinorUnit>,
     pub state_metadata: Option<common_types::payments::PaymentIntentStateMetadata>,
+    pub connector_metadata: Option<Secret<serde_json::Value>>,
 }
 
 // This conversion is used in the `update_payment_intent` function
@@ -1116,6 +1118,7 @@ impl From<PaymentIntentUpdate> for PaymentIntentUpdateInternal {
                 updated_by,
                 incremental_authorization_allowed,
                 feature_metadata,
+                connector_metadata,
             } => Self {
                 // amount,
                 // currency: Some(currency),
@@ -1127,6 +1130,7 @@ impl From<PaymentIntentUpdate> for PaymentIntentUpdateInternal {
                 updated_by,
                 incremental_authorization_allowed,
                 feature_metadata,
+                connector_metadata,
                 ..Default::default()
             },
             PaymentIntentUpdate::PaymentAttemptAndAttemptCountUpdate {
@@ -1266,6 +1270,7 @@ impl From<PaymentIntentUpdate> for PaymentIntentUpdateInternal {
                 enable_partial_authorization: None,
                 enable_overcapture: None,
                 shipping_cost: None,
+                connector_metadata: None,
             },
         }
     }
@@ -1303,6 +1308,7 @@ impl From<PaymentIntentUpdate> for DieselPaymentIntentUpdate {
                 updated_by,
                 incremental_authorization_allowed,
                 feature_metadata,
+                connector_metadata,
             } => Self::ResponseUpdate {
                 status,
                 amount_captured,
@@ -1310,6 +1316,7 @@ impl From<PaymentIntentUpdate> for DieselPaymentIntentUpdate {
                 updated_by,
                 incremental_authorization_allowed,
                 feature_metadata,
+                connector_metadata,
             },
             PaymentIntentUpdate::MetadataUpdate {
                 metadata,
@@ -1540,6 +1547,7 @@ impl From<PaymentIntentUpdateInternal> for diesel_models::PaymentIntentUpdateInt
             enable_overcapture,
             shipping_cost,
             state_metadata,
+            connector_metadata,
         } = value;
         Self {
             amount,
@@ -1582,6 +1590,7 @@ impl From<PaymentIntentUpdateInternal> for diesel_models::PaymentIntentUpdateInt
             is_iframe_redirection_enabled,
             extended_return_url: return_url,
             payment_channel,
+            connector_metadata,
             feature_metadata,
             tax_status,
             discount_amount,

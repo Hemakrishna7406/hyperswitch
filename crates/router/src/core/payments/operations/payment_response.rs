@@ -2238,7 +2238,9 @@ async fn payment_response_update_tracker<F: Clone, T: types::Capturable>(
                                 .and_then(|resp| resp.get_network_transaction_id());
 
                             let encoded_data = payment_data.payment_attempt.encoded_data.clone();
-
+                            payment_data
+                                .payment_intent
+                                .update_metadata(&connector_metadata);
                             let authentication_data = (*redirection_data)
                                 .as_ref()
                                 .map(Encode::encode_to_value)
@@ -2375,7 +2377,7 @@ async fn payment_response_update_tracker<F: Clone, T: types::Capturable>(
                                             .map(MinorUnit::new),
                                         payment_method_id,
                                         mandate_id: payment_data.payment_attempt.mandate_id.clone(),
-                                        connector_metadata,
+                                        connector_metadata: connector_metadata.clone(),
                                         payment_token: None,
                                         error_code: error_status.clone(),
                                         error_message: error_status.clone(),
@@ -2653,6 +2655,11 @@ async fn payment_response_update_tracker<F: Clone, T: types::Capturable>(
             feature_metadata: payment_data
                 .payment_intent
                 .feature_metadata
+                .clone()
+                .map(masking::Secret::new),
+            connector_metadata: payment_data
+                .payment_intent
+                .connector_metadata
                 .clone()
                 .map(masking::Secret::new),
         },
