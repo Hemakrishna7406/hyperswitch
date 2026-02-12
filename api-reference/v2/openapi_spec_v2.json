@@ -10769,6 +10769,14 @@
               }
             ],
             "nullable": true
+          },
+          "santander": {
+            "allOf": [
+              {
+                "$ref": "#/components/schemas/SantanderData"
+              }
+            ],
+            "nullable": true
           }
         }
       },
@@ -27847,6 +27855,16 @@
           },
           "3_d_s": {
             "$ref": "#/components/schemas/SamsungPayTokenData"
+          }
+        }
+      },
+      "SantanderData": {
+        "type": "object",
+        "properties": {
+          "end_to_end_id": {
+            "type": "string",
+            "description": "An end-to-end transaction identifier that is used for tracking the transaction across different systems",
+            "nullable": true
           }
         }
       },
