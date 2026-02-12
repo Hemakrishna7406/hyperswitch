@@ -2,7 +2,7 @@
 use std::marker::PhantomData;
 
 #[cfg(feature = "v2")]
-use api_models::payments::{ConnectorMetadata, SessionToken, VaultSessionDetails};
+use api_models::payments::{SessionToken, VaultSessionDetails};
 use api_models::{
     customers::CustomerDocumentDetails,
     payments::{ConnectorMetadata, SantanderData},
@@ -416,6 +416,7 @@ impl PaymentIntent {
             })
             .transpose()
     }
+    #[cfg(feature = "v1")]
     pub fn update_metadata(&mut self, new_metadata: &Option<Value>) {
         self.connector_metadata =
             get_connector_metadata(self.connector_metadata.take(), new_metadata.clone());
